@@ -19,43 +19,64 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            Calculdora(isVip = true, prices = listOf(1.0,2.0))
+            Calculdora(isVip = true, products = mapOf(), client = "Rodrigo")
         }
     }
 }
 
 @Composable
-fun Calculdora(isVip: Boolean, prices: List<Double>, client: String? = null) {
+fun Calculdora(isVip: Boolean, products: Map<String, Double>, client: String? = null) {
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(24.dp)
     ){
         val client = getCustomerName(client)
-        val subtotal = calculateSubtotal(prices)
+        val items = getItems(products)
+        val subtotal = calculateSubtotal(products)
         val discount = calculateDiscount(subtotal = subtotal, isVip = isVip)
         val shipping = calculateShipping(subtotal)
         val finalPrice = calculateFinalPrice(subtotal = subtotal, shipping = shipping, discount = discount)
         Text(text = "Cliente: $client")
+        for(item in items){
+            Text(text= "item: ")
+        }
         Text(text = "Cliente Vip: $isVip")
         Text(text = "subtotal $subtotal")
         Text(text = "Frete: $shipping")
+        Text(text = "Final price: $finalPrice")
     }
 }
 
-@Preview(showBackground = true)
-@Composable
-fun CalculadoraPreview() {
-    AndroidplaygroundTheme {
-        Calculdora(true, listOf(10.0,20.0,30.0), null, )
-    }
-}
+//@Preview(showBackground = true)
+//@Composable
+//fun CalculadoraPreview() {
+//    AndroidplaygroundTheme {
+//        Calculdora(true, listOf(10.0,20.0,30.0), null, )
+//    }
+//}
 
 fun calculateSubtotal(
-    prices: List<Double?>
-): Double {
-    var total = prices.filterNotNull().sum()
-    return total
+    products: Map<String, Double>
+): Double{
+    var subTotal: Double = 0.0
+    var items = mutableListOf<String>()
+    for ((product, price) in products){
+        subTotal += price
+    }
+
+    return subTotal
+}
+
+fun getItems(
+    products: Map<String, Double>
+): List<String> {
+    var items = mutableListOf<String>()
+    for ((product, price) in products){
+        items.add(product)
+    }
+
+    return items
 }
 
 fun calculateShipping(
@@ -91,11 +112,7 @@ fun calculateFinalPrice(
 }
 
 fun getCustomerName(name: String?): String{
-    if(name != null){
-        return name
-    }else{
-        return "Visitante"
-    }
+    return name ?: "Visitante"
 }
 
 fun countValidProducts(products: List<Double?>): Int{
@@ -116,8 +133,10 @@ fun applyDiscount(
 }
 
 fun removeDuplicates(numbers: List<Int>): Set<Int>{
-    var result: Set<Int> = numbers as Set<Int>
-
+    val result = mutableSetOf<Int>()
+    numbers.forEach{
+        result.add(it)
+    }
     return result
 }
 
@@ -129,11 +148,11 @@ fun findProduct(products: List<String>, name: String): String? {
 
 
 fun findMostExpensive(prices: List<Double?>): Double?{
-    return prices.filterNotNull().max()
+    return prices.filterNotNull().max() ?: 0.0
 }
 
 fun findCheapest(prices: List<Double?>): Double?{
-    return prices.filterNotNull().min()
+    return prices.filterNotNull().min() ?: 0.0
 }
 
 
